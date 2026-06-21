@@ -3,32 +3,74 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>トークカード</title>
+
+<title>今日は何の話をする？</title>
+
 <style>
+
 *{
     box-sizing:border-box;
 }
+
 body{
     margin:0;
     padding:20px;
-    background:#f5f5f5;
-    font-family:sans-serif;
+    font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+    background:#f7f8fc;
+    color:#333;
 }
+
 h1{
     text-align:center;
     margin-bottom:20px;
 }
-.grid{
+
+.category-buttons{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:8px;
+    margin-bottom:15px;
+}
+
+.category-buttons button{
+    border:none;
+    border-radius:20px;
+    padding:10px 14px;
+    font-size:14px;
+    cursor:pointer;
+    background:white;
+    box-shadow:0 2px 6px rgba(0,0,0,.1);
+}
+
+.category-buttons button.active{
+    background:#6366f1;
+    color:white;
+}
+
+.reset-btn{
+    display:block;
+    margin:0 auto 20px;
+    border:none;
+    border-radius:12px;
+    padding:12px 18px;
+    background:#ef4444;
+    color:white;
+    font-size:15px;
+    cursor:pointer;
+}
+
+.card-grid{
     display:grid;
     grid-template-columns:repeat(3,1fr);
-    gap:12px;
-    max-width:900px;
-    margin:0 auto;
+    gap:10px;
 }
+
 .card{
-    aspect-ratio:2/3;
+    aspect-ratio:3/4;
     perspective:1000px;
 }
+
 .card-inner{
     width:100%;
     height:100%;
@@ -36,11 +78,13 @@ h1{
     transition:transform .6s;
     transform-style:preserve-3d;
 }
+
 .card.flipped .card-inner{
     transform:rotateY(180deg);
 }
-.front,
-.back{
+
+.card-front,
+.card-back{
     position:absolute;
     width:100%;
     height:100%;
@@ -53,65 +97,188 @@ h1{
     padding:10px;
     box-shadow:0 4px 12px rgba(0,0,0,.15);
 }
-.front{
-    background:linear-gradient(135deg,#ff9a9e,#fad0c4);
+
+.card-front{
+    background:linear-gradient(135deg,#60a5fa,#a78bfa);
     color:white;
-    font-size:40px;
-}
-.back{
-    background:white;
-    transform:rotateY(180deg);
-    font-size:16px;
     font-weight:bold;
 }
-@media(max-width:600px){
-.grid{
-    gap:8px;
+
+.card-back{
+    background:white;
+    color:#222;
+    transform:rotateY(180deg);
+    font-size:13px;
+    line-height:1.4;
 }
-.front{
-    font-size:28px;
+
+@media(max-width:500px){
+    .card-back{
+        font-size:12px;
+    }
 }
-.back{
-    font-size:12px;
-}
-}
+
 </style>
 </head>
 <body>
-<h1>🎴 トークカード</h1>
-<div class="grid" id="grid"></div>
+
+<h1>🎉 今日は何の話をする？</h1>
+
+<div class="category-buttons">
+    <button class="active" data-category="friend">👥友達</button>
+    <button data-category="love">💕恋愛</button>
+    <button data-category="deep">🤔深い話</button>
+    <button data-category="party">🍺飲み会</button>
+    <button data-category="random">🎲ランダム</button>
+</div>
+
+<button class="reset-btn">
+🔄 別のお題にする
+</button>
+
+<div id="cardGrid" class="card-grid"></div>
+
 <script>
-const themes = [
+
+const themes = {
+
+friend:[
 "最近一番笑ったことは？",
 "子供の頃の夢は？",
-"人生で一番高い買い物は？",
+"好きな給食は？",
 "行ってみたい国は？",
-"学生時代の黒歴史は？",
+"最近買って良かったものは？",
+"学生時代の思い出は？",
+"今ハマっていることは？",
+"尊敬している人は？",
+"休日は何をしている？",
+"人生で一番嬉しかったことは？"
+],
+
+love:[
+"理想の休日デートは？",
+"好きになる瞬間は？",
+"一目惚れはある？",
+"理想の結婚生活は？",
+"恋人に求めることは？",
+"好きな仕草は？",
+"忘れられない恋愛は？",
+"告白する派？されたい派？",
+"遠距離恋愛はあり？",
+"恋愛で大切なことは？"
+],
+
+deep:[
+"人生で一番後悔していることは？",
+"幸せとは何だと思う？",
 "人生の転機は？",
-"尊敬する人は？",
+"死ぬまでにやりたいことは？",
+"大切にしている価値観は？",
+"人生で一番苦しかった経験は？",
+"何のために働くと思う？",
+"本当の友達とは？",
+"人生で一番学んだことは？",
+"10年後どうなっていたい？"
+],
+
+party:[
 "宝くじ1億円当たったら？",
-"今挑戦したいことは？",
-"最近買って良かった物は？",
-"好きな映画は？",
-"無人島に1つ持っていくなら？"
-];
-const grid = document.getElementById("grid");
-for(let i=0;i<6;i++){
-const theme =
-themes[Math.floor(Math.random()*themes.length)];
-const card = document.createElement("div");
-card.className = "card";
-card.innerHTML = `
-<div class="card-inner">
-    <div class="front">🎴</div>
-    <div class="back">${theme}</div>
-</div>
-`;
-card.addEventListener("click",()=>{
-    card.classList.toggle("flipped");
-});
-grid.appendChild(card);
+"無人島に1つ持っていくなら？",
+"透明人間になったら？",
+"1日だけ総理大臣なら？",
+"動物と話せたら何を聞く？",
+"タイムマシンで行くなら過去？未来？",
+"100万円を今日中に使うなら？",
+"超能力を1つ選ぶなら？",
+"宇宙に行けるなら行く？",
+"ゾンビが出たらどうする？"
+]
+
+};
+
+let currentCategory = "friend";
+let currentCards = [];
+
+const cardGrid = document.getElementById("cardGrid");
+
+function shuffle(array){
+    return [...array].sort(()=>Math.random()-0.5);
 }
+
+function getQuestions(){
+
+    if(currentCategory === "random"){
+
+        let all = [
+            ...themes.friend,
+            ...themes.love,
+            ...themes.deep,
+            ...themes.party
+        ];
+
+        return shuffle(all).slice(0,6);
+    }
+
+    return shuffle(themes[currentCategory]).slice(0,6);
+}
+
+function generateCards(){
+
+    currentCards = getQuestions();
+
+    cardGrid.innerHTML = "";
+
+    currentCards.forEach(question=>{
+
+        const card = document.createElement("div");
+        card.className = "card";
+
+        card.innerHTML = `
+            <div class="card-inner">
+                <div class="card-front">
+                    😊<br>タップして<br>めくる
+                </div>
+                <div class="card-back">
+                    ${question}
+                </div>
+            </div>
+        `;
+
+        card.addEventListener("click",()=>{
+            card.classList.add("flipped");
+        });
+
+        cardGrid.appendChild(card);
+
+    });
+
+}
+
+document.querySelectorAll("[data-category]").forEach(button=>{
+
+    button.addEventListener("click",()=>{
+
+        document
+            .querySelectorAll("[data-category]")
+            .forEach(b=>b.classList.remove("active"));
+
+        button.classList.add("active");
+
+        currentCategory = button.dataset.category;
+
+        generateCards();
+
+    });
+
+});
+
+document
+.querySelector(".reset-btn")
+.addEventListener("click",generateCards);
+
+generateCards();
+
 </script>
+
 </body>
 </html>
